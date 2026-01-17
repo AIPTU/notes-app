@@ -1,9 +1,3 @@
-"""
-Main entry point for the notes application.
-
-Provides a command-line interface for all note operations.
-"""
-
 import sys
 from config import Config
 from storage import Storage
@@ -20,17 +14,11 @@ from utils import (
     print_header,
     print_section,
     format_file_size,
-    clear_screen,
 )
 
 
 class NotesApp:
-    """
-    Main application class providing CLI interface.
-    """
-
     def __init__(self):
-        """Initialize the application with all components."""
         self.config = Config()
         self.storage = Storage(
             auto_backup=self.config.get("auto_backup"),
@@ -44,41 +32,37 @@ class NotesApp:
         self.running = True
 
     def display_menu(self):
-        """Display main menu."""
-        print_header("NOTES APPLICATION")
-        print("\n1.  Create Note")
-        print("2.  View All Notes")
-        print("3.  View Note Details")
-        print("4.  Edit Note")
-        print("5.  Delete Note")
-        print("6.  Search Notes")
-        print("7.  Filter by Tags")
-        print("8.  Filter by Priority")
-        print("9.  Manage Tags")
-        print("10. Import Notes")
-        print("11. Export Notes")
-        print("12. Statistics")
-        print("13. Settings")
-        print("14. Help")
-        print("0.  Exit")
+        print_header("APLIKASI CATATAN")
+        print("\n1.  Buat Catatan")
+        print("2.  Lihat Semua Catatan")
+        print("3.  Lihat Detail Catatan")
+        print("4.  Edit Catatan")
+        print("5.  Hapus Catatan")
+        print("6.  Cari Catatan")
+        print("7.  Filter berdasarkan Tag")
+        print("8.  Filter berdasarkan Prioritas")
+        print("9.  Kelola Tag")
+        print("10. Impor Catatan")
+        print("11. Ekspor Catatan")
+        print("12. Statistik")
+        print("13. Pengaturan")
+        print("14. Bantuan")
+        print("0.  Keluar")
         print()
 
     def create_note_interactive(self):
-        """Interactive note creation."""
-        print_section("Create New Note")
+        print_section("Buat Catatan Baru")
 
-        title = get_user_input("Note title")
+        title = get_user_input("Judul catatan")
         if not title:
-            print("Title cannot be empty. Operation cancelled.")
+            print("Judul tidak boleh kosong. Operasi dibatalkan.")
             return
 
-        content = get_multiline_input("Note content")
-
-        tags_input = get_user_input("Tags (comma-separated)", allow_empty=True)
+        content = get_multiline_input("Konten catatan")
+        tags_input = get_user_input("Tag (pisahkan dengan koma)", allow_empty=True)
         tags = parse_tags_input(tags_input)
-
         priority = get_user_input(
-            "Priority (low/medium/high/none)",
+            "Prioritas (low/medium/high/none)",
             default=self.config.get("default_priority"),
         )
 
@@ -87,99 +71,95 @@ class NotesApp:
 
         try:
             note = self.note_manager.create_note(title, content, tags, priority)
-            print(f"\n✓ Note created successfully! (ID: {note.id[:8]}...)")
+            print(f"\n✓ Catatan berhasil dibuat! (ID: {note.id[:8]}...)")
         except Exception as e:
-            print(f"\n✗ Error creating note: {e}")
+            print(f"\n✗ Gagal membuat catatan: {e}")
 
     def view_all_notes(self):
-        """Display all notes."""
-        print_section("All Notes")
-
-        sort_order = self.config.get("sort_order", "modified_desc")
-        notes = self.note_manager.get_all_notes(sort_by=sort_order)
+        print_section("Semua Catatan")
+        notes = self.note_manager.get_all_notes(
+            sort_by=self.config.get("sort_order", "modified_desc")
+        )
 
         if not notes:
-            print("No notes found. Create your first note!")
+            print("Belum ada catatan. Buat catatan pertama Anda!")
             return
 
         display_note_list(notes, show_content_preview=True)
-        print(f"\nTotal notes: {len(notes)}")
+        print(f"\nTotal catatan: {len(notes)}")
 
     def view_note_detail(self):
-        """View detailed information about a specific note."""
-        print_section("View Note Details")
-
+        print_section("Detail Catatan")
         notes = self.note_manager.get_all_notes()
+
         if not notes:
-            print("No notes available.")
+            print("Tidak ada catatan.")
             return
 
-        # Show list first
         display_note_list(notes)
-
         note_id = get_user_input(
-            "\nEnter note ID (first 8 characters)", allow_empty=True
+            "\nMasukkan ID catatan (8 karakter pertama)", allow_empty=True
         )
+
         if not note_id:
             return
 
-        # Find note by partial ID match
         matching_notes = [n for n in notes if n.id.startswith(note_id)]
 
         if not matching_notes:
-            print("Note not found.")
+            print("Catatan tidak ditemukan.")
             return
 
         if len(matching_notes) > 1:
-            print("Multiple notes match. Please be more specific.")
+            print("Beberapa catatan cocok. Harap lebih spesifik.")
             display_note_list(matching_notes)
             return
 
         display_note_detail(matching_notes[0])
 
     def edit_note(self):
-        """Edit an existing note."""
-        print_section("Edit Note")
-
+        print_section("Edit Catatan")
         notes = self.note_manager.get_all_notes()
+
         if not notes:
-            print("No notes available.")
+            print("Tidak ada catatan.")
             return
 
         display_note_list(notes)
+        note_id = get_user_input("\nMasukkan ID catatan untuk diedit", allow_empty=True)
 
-        note_id = get_user_input("\nEnter note ID to edit", allow_empty=True)
         if not note_id:
             return
 
         matching_notes = [n for n in notes if n.id.startswith(note_id)]
 
         if not matching_notes:
-            print("Note not found.")
+            print("Catatan tidak ditemukan.")
             return
 
         if len(matching_notes) > 1:
-            print("Multiple notes match. Please be more specific.")
+            print("Beberapa catatan cocok. Harap lebih spesifik.")
             return
 
         note = matching_notes[0]
         display_note_detail(note)
 
-        print("\nLeave fields empty to keep current values.")
+        print("\nKosongkan field untuk mempertahankan nilai saat ini.")
 
-        new_title = get_user_input("New title", allow_empty=True)
-
-        if get_user_confirmation("Edit content?", default=False):
-            new_content = get_multiline_input("New content")
-        else:
-            new_content = None
-
-        new_tags_input = get_user_input("New tags (comma-separated)", allow_empty=True)
-        new_tags = parse_tags_input(new_tags_input) if new_tags_input else None
-
-        new_priority = get_user_input(
-            "New priority (low/medium/high/none)", allow_empty=True
+        new_title = get_user_input("Judul baru", allow_empty=True)
+        new_content = (
+            get_multiline_input("Konten baru")
+            if get_user_confirmation("Edit konten?", default=False)
+            else None
         )
+        new_tags_input = get_user_input(
+            "Tag baru (pisahkan dengan koma)", allow_empty=True
+        )
+        new_tags = parse_tags_input(new_tags_input) if new_tags_input else None
+        new_priority = get_user_input(
+            "Prioritas baru (low/medium/high/none)", allow_empty=True
+        )
+
         if new_priority and new_priority not in ["low", "medium", "high", "none"]:
             new_priority = None
 
@@ -191,140 +171,138 @@ class NotesApp:
             priority=new_priority if new_priority else None,
         )
 
-        if success:
-            print("\n✓ Note updated successfully!")
-        else:
-            print("\n✗ Failed to update note.")
+        print(
+            "\n✓ Catatan berhasil diperbarui!"
+            if success
+            else "\n✗ Gagal memperbarui catatan."
+        )
 
     def delete_note(self):
-        """Delete a note."""
-        print_section("Delete Note")
-
+        print_section("Hapus Catatan")
         notes = self.note_manager.get_all_notes()
+
         if not notes:
-            print("No notes available.")
+            print("Tidak ada catatan.")
             return
 
         display_note_list(notes)
+        note_id = get_user_input(
+            "\nMasukkan ID catatan untuk dihapus", allow_empty=True
+        )
 
-        note_id = get_user_input("\nEnter note ID to delete", allow_empty=True)
         if not note_id:
             return
 
         matching_notes = [n for n in notes if n.id.startswith(note_id)]
 
         if not matching_notes:
-            print("Note not found.")
+            print("Catatan tidak ditemukan.")
             return
 
         if len(matching_notes) > 1:
-            print("Multiple notes match. Please be more specific.")
+            print("Beberapa catatan cocok. Harap lebih spesifik.")
             return
 
         note = matching_notes[0]
         display_note_detail(note)
 
-        if get_user_confirmation(
-            "\nAre you sure you want to delete this note?", default=False
-        ):
+        if get_user_confirmation("\nYakin ingin menghapus catatan ini?", default=False):
             success = self.note_manager.delete_note(note.id)
-            if success:
-                print("\n✓ Note deleted successfully!")
-            else:
-                print("\n✗ Failed to delete note.")
+            print(
+                "\n✓ Catatan berhasil dihapus!"
+                if success
+                else "\n✗ Gagal menghapus catatan."
+            )
 
     def search_notes(self):
-        """Search notes by text query."""
-        print_section("Search Notes")
+        print_section("Cari Catatan")
+        query = get_user_input("Query pencarian", allow_empty=True)
 
-        query = get_user_input("Search query", allow_empty=True)
         if not query:
             return
 
         notes = self.note_manager.get_all_notes()
         results = self.search_engine.search(notes, query)
 
-        print(f"\nFound {len(results)} matching note(s):")
+        print(f"\nDitemukan {len(results)} catatan:")
         display_note_list(results, show_content_preview=True)
 
     def filter_by_tags(self):
-        """Filter notes by tags."""
-        print_section("Filter by Tags")
-
+        print_section("Filter berdasarkan Tag")
         all_tags = self.note_manager.get_all_tags()
+
         if not all_tags:
-            print("No tags available.")
+            print("Tidak ada tag.")
             return
 
-        print("Available tags:")
+        print("Tag yang tersedia:")
         for i, tag in enumerate(all_tags, 1):
             print(f"  {i}. {tag}")
 
         tags_input = get_user_input(
-            "\nEnter tags to filter (comma-separated)", allow_empty=True
+            "\nMasukkan tag untuk filter (pisahkan dengan koma)", allow_empty=True
         )
+
         if not tags_input:
             return
 
         tags = parse_tags_input(tags_input)
         match_all = get_user_confirmation(
-            "Require all tags? (No = any tag)", default=False
+            "Harus semua tag cocok? (Tidak = salah satu tag)", default=False
         )
 
         notes = self.note_manager.get_all_notes()
         filtered = self.search_engine.filter_by_tags(notes, tags, match_all=match_all)
 
-        print(f"\nFound {len(filtered)} matching note(s):")
+        print(f"\nDitemukan {len(filtered)} catatan:")
         display_note_list(filtered, show_content_preview=True)
 
     def filter_by_priority(self):
-        """Filter notes by priority."""
-        print_section("Filter by Priority")
+        print_section("Filter berdasarkan Prioritas")
+        priority = get_user_input("Prioritas (low/medium/high/none)", allow_empty=True)
 
-        priority = get_user_input("Priority (low/medium/high/none)", allow_empty=True)
         if not priority or priority not in ["low", "medium", "high", "none"]:
             return
 
         notes = self.note_manager.get_notes_by_priority(priority)
-
-        print(f"\nFound {len(notes)} note(s) with priority '{priority}':")
+        print(f"\nDitemukan {len(notes)} catatan dengan prioritas '{priority}':")
         display_note_list(notes, show_content_preview=True)
 
     def manage_tags(self):
-        """Manage tags for notes."""
-        print_section("Manage Tags")
+        print_section("Kelola Tag")
+        print("1. Lihat semua tag")
+        print("2. Tambah tag ke catatan")
+        print("3. Hapus tag dari catatan")
+        print("4. Lihat catatan berdasarkan tag")
 
-        print("1. View all tags")
-        print("2. Add tags to note")
-        print("3. Remove tags from note")
-        print("4. View notes by tag")
-
-        choice = get_user_input("\nChoice", allow_empty=True)
+        choice = get_user_input("\nPilihan", allow_empty=True)
 
         if choice == "1":
             tags = self.note_manager.get_all_tags()
-            print(f"\nAll tags ({len(tags)}):")
+            print(f"\nSemua tag ({len(tags)}):")
             for tag in tags:
                 count = len(self.note_manager.get_notes_by_tag(tag))
-                print(f"  • {tag} ({count} notes)")
+                print(f"  • {tag} ({count} catatan)")
 
         elif choice in ["2", "3"]:
             notes = self.note_manager.get_all_notes()
             display_note_list(notes)
 
-            note_id = get_user_input("\nEnter note ID", allow_empty=True)
+            note_id = get_user_input("\nMasukkan ID catatan", allow_empty=True)
             if not note_id:
                 return
 
             matching_notes = [n for n in notes if n.id.startswith(note_id)]
             if not matching_notes:
-                print("Note not found.")
+                print("Catatan tidak ditemukan.")
                 return
 
             note = matching_notes[0]
-            print(f"\nCurrent tags: {', '.join(note.tags) if note.tags else 'None'}")
+            print(
+                f"\nTag saat ini: {', '.join(note.tags) if note.tags else 'Tidak ada'}"
+            )
 
-            tags_input = get_user_input("Tags (comma-separated)", allow_empty=True)
+            tags_input = get_user_input("Tag (pisahkan dengan koma)", allow_empty=True)
             if not tags_input:
                 return
 
@@ -332,47 +310,40 @@ class NotesApp:
 
             if choice == "2":
                 self.note_manager.add_tags_to_note(note.id, tags)
-                print("\n✓ Tags added successfully!")
+                print("\n✓ Tag berhasil ditambahkan!")
             else:
                 self.note_manager.remove_tags_from_note(note.id, tags)
-                print("\n✓ Tags removed successfully!")
+                print("\n✓ Tag berhasil dihapus!")
 
         elif choice == "4":
             self.filter_by_tags()
 
     def import_notes(self):
-        """Import notes from file."""
-        print_section("Import Notes")
+        print_section("Impor Catatan")
+        file_path = get_user_input("Path file impor", allow_empty=True)
 
-        file_path = get_user_input("Import file path", allow_empty=True)
         if not file_path:
             return
 
         merge = get_user_confirmation(
-            "Merge with existing notes? (No = replace all)", default=True
+            "Gabung dengan catatan yang ada? (Tidak = ganti semua)", default=True
         )
-
         imported, skipped = self.import_export.import_notes(file_path, merge=merge)
 
         if imported > 0:
-            self.note_manager.load_notes()  # Reload notes
-            print(f"\n✓ Imported {imported} note(s)")
-            if skipped > 0:
-                print(f"  Skipped {skipped} invalid note(s)")
+            self.note_manager.load_notes()
+            print(f"\n✓ Berhasil mengimpor {imported} catatan")
         else:
-            print("\n✗ Import failed or no notes imported")
+            print("\n✗ Impor gagal atau tidak ada catatan yang diimpor")
 
     def export_notes(self):
-        """Export notes to file."""
-        print_section("Export Notes")
+        print_section("Ekspor Catatan")
+        print("1. Ekspor semua catatan")
+        print("2. Ekspor berdasarkan tag")
+        print("3. Ekspor berdasarkan prioritas")
 
-        print("1. Export all notes")
-        print("2. Export by tag")
-        print("3. Export by priority")
-
-        choice = get_user_input("\nChoice", allow_empty=True)
-
-        file_path = get_user_input("Export file path", default="notes_export.json")
+        choice = get_user_input("\nPilihan", allow_empty=True)
+        file_path = get_user_input("Path file ekspor", default="notes_export.json")
         format_type = get_user_input("Format (json/txt)", default="json")
 
         if format_type not in ["json", "txt"]:
@@ -386,7 +357,7 @@ class NotesApp:
             count = len(notes) if success else 0
 
         elif choice == "2":
-            tag = get_user_input("Tag to export", allow_empty=True)
+            tag = get_user_input("Tag untuk diekspor", allow_empty=True)
             if tag:
                 count = self.import_export.export_by_tag(
                     notes, tag, file_path, format_type
@@ -394,7 +365,7 @@ class NotesApp:
 
         elif choice == "3":
             priority = get_user_input(
-                "Priority to export (low/medium/high/none)", allow_empty=True
+                "Prioritas untuk diekspor (low/medium/high/none)", allow_empty=True
             )
             if priority:
                 count = self.import_export.export_by_priority(
@@ -402,95 +373,89 @@ class NotesApp:
                 )
 
         if count > 0:
-            print(f"\n✓ Exported {count} note(s) to {file_path}")
+            print(f"\n✓ Berhasil mengekspor {count} catatan ke {file_path}")
         else:
-            print("\n✗ Export failed or no notes exported")
+            print("\n✗ Ekspor gagal atau tidak ada catatan yang diekspor")
 
     def show_statistics(self):
-        """Display application statistics."""
-        print_section("Statistics")
-
+        print_section("Statistik")
         stats = self.note_manager.get_statistics()
         storage_stats = self.storage.get_storage_stats()
 
-        print(f"\nTotal Notes: {stats['total_notes']}")
-        print(f"Total Tags: {stats['total_tags']}")
-        print(f"Total Words: {stats['total_words']}")
-        print(f"Average Words per Note: {stats['avg_words_per_note']}")
+        print(f"\nTotal Catatan: {stats['total_notes']}")
+        print(f"Total Tag: {stats['total_tags']}")
+        print(f"Total Kata: {stats['total_words']}")
+        print(f"Rata-rata Kata per Catatan: {stats['avg_words_per_note']}")
 
-        print("\nPriority Breakdown:")
+        print("\nRincian Prioritas:")
         for priority, count in stats["priority_breakdown"].items():
             print(f"  {priority.capitalize()}: {count}")
 
-        print(f"\nStorage Size: {format_file_size(storage_stats['file_size'])}")
+        print(f"\nUkuran Penyimpanan: {format_file_size(storage_stats['file_size'])}")
         print(
-            f"Backups: {storage_stats['backup_count']} ({format_file_size(storage_stats['total_backup_size'])})"
+            f"Backup: {storage_stats['backup_count']} ({format_file_size(storage_stats['total_backup_size'])})"
         )
 
     def show_settings(self):
-        """Display and modify settings."""
-        print_section("Settings")
-
+        print_section("Pengaturan")
         print(self.config.display())
 
-        if get_user_confirmation("\nModify settings?", default=False):
-            key = get_user_input("Setting name", allow_empty=True)
+        if get_user_confirmation("\nUbah pengaturan?", default=False):
+            key = get_user_input("Nama pengaturan", allow_empty=True)
             if key and key in self.config.settings:
-                value = get_user_input(f"New value for '{key}'", allow_empty=True)
+                value = get_user_input(f"Nilai baru untuk '{key}'", allow_empty=True)
                 if value:
-                    # Try to parse as appropriate type
                     if value.lower() in ["true", "false"]:
                         value = value.lower() == "true"
                     elif value.isdigit():
                         value = int(value)
 
                     self.config.set(key, value)
-                    print("\n✓ Setting updated!")
+                    print("\n✓ Pengaturan berhasil diperbarui!")
 
     def show_help(self):
-        """Display help information."""
-        print_header("HELP")
+        print_header("BANTUAN")
+        print("\nOperasi Dasar:")
+        print("  • Buat catatan dengan judul, konten, tag, dan prioritas")
+        print("  • Edit catatan yang ada untuk memperbarui field apa pun")
+        print("  • Hapus catatan yang tidak diperlukan")
+        print("  • Lihat semua catatan atau detail catatan tertentu")
 
-        print("\nBasic Operations:")
-        print("  • Create notes with title, content, tags, and priority")
-        print("  • Edit existing notes to update any field")
-        print("  • Delete notes you no longer need")
-        print("  • View all notes or specific note details")
+        print("\nCari & Filter:")
+        print("  • Pencarian teks lengkap di judul, konten, dan tag")
+        print("  • Filter berdasarkan tag tertentu (salah satu atau semua)")
+        print("  • Filter berdasarkan tingkat prioritas")
 
-        print("\nSearch & Filter:")
-        print("  • Full-text search across titles, content, and tags")
-        print("  • Filter by specific tags (any or all)")
-        print("  • Filter by priority level")
+        print("\nTag:")
+        print(
+            "  • Tag tidak sensitif huruf besar/kecil dan otomatis dihapus duplikatnya"
+        )
+        print("  • Tambah atau hapus tag dari catatan yang ada")
+        print("  • Lihat semua tag dan jumlah penggunaannya")
 
-        print("\nTags:")
-        print("  • Tags are case-insensitive and automatically deduplicated")
-        print("  • Add or remove tags from existing notes")
-        print("  • View all tags and their usage counts")
-
-        print("\nImport/Export:")
-        print("  • Export notes to JSON or plain text")
-        print("  • Import notes from JSON files")
-        print("  • Export filtered subsets (by tag or priority)")
+        print("\nImpor/Ekspor:")
+        print("  • Ekspor catatan ke JSON atau teks biasa")
+        print("  • Impor catatan dari file JSON")
+        print("  • Ekspor subset yang difilter (berdasarkan tag atau prioritas)")
 
         print("\nTips:")
-        print("  • Automatic backups are created before save operations")
-        print("  • Use short note IDs (first 8 characters) for commands")
-        print("  • Press Enter twice to finish multiline input")
-        print("  • Settings are persisted in data/config.json")
+        print("  • Backup otomatis dibuat sebelum operasi simpan")
+        print("  • Gunakan ID catatan pendek (8 karakter pertama) untuk perintah")
+        print("  • Tekan Enter 2x untuk menyelesaikan input multiline")
+        print("  • Pengaturan disimpan di data/config.json")
 
-        input("\nPress Enter to continue...")
+        input("\nTekan Enter untuk melanjutkan...")
 
     def run(self):
-        """Main application loop."""
         while self.running:
             try:
                 self.display_menu()
-                choice = get_user_input("Select option", allow_empty=True)
+                choice = get_user_input("Pilih opsi", allow_empty=True)
 
                 if choice == "0":
-                    if get_user_confirmation("Exit application?", default=True):
+                    if get_user_confirmation("Keluar dari aplikasi?", default=True):
                         self.running = False
-                        print("\nGoodbye!")
+                        print("\nSampai jumpa!")
 
                 elif choice == "1":
                     self.create_note_interactive()
@@ -521,26 +486,25 @@ class NotesApp:
                 elif choice == "14":
                     self.show_help()
                 else:
-                    print("Invalid option. Please try again.")
+                    print("Opsi tidak valid. Silakan coba lagi.")
 
                 if choice and choice != "0":
-                    input("\nPress Enter to continue...")
+                    input("\nTekan Enter untuk melanjutkan...")
 
             except KeyboardInterrupt:
-                print("\n\nInterrupted. Exiting...")
+                print("\n\nTerganggu. Keluar...")
                 self.running = False
             except Exception as e:
-                print(f"\n✗ An error occurred: {e}")
-                input("\nPress Enter to continue...")
+                print(f"\n✗ Terjadi kesalahan: {e}")
+                input("\nTekan Enter untuk melanjutkan...")
 
 
 def main():
-    """Application entry point."""
     try:
         app = NotesApp()
         app.run()
     except Exception as e:
-        print(f"Fatal error: {e}")
+        print(f"Kesalahan fatal: {e}")
         sys.exit(1)
 
 
