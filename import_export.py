@@ -15,7 +15,7 @@ class ImportExport:
         try:
             self.storage.export_to_file(notes, export_path, format_type)
             return True
-        except Exception as e:
+        except IOError as e:
             print(f"Gagal mengekspor catatan: {e}")
             return False
 
@@ -32,7 +32,7 @@ class ImportExport:
                 self.storage.save_notes(imported_notes)
 
             return imported_count, 0
-        except Exception as e:
+        except IOError as e:
             print(f"Gagal mengimpor catatan: {e}")
             return 0, 0
 

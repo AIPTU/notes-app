@@ -50,11 +50,11 @@ class NoteManager:
     def get_all_notes(self, sort_by: str = "modified_desc") -> List[Note]:
         if sort_by == "modified_desc":
             return sorted(self.notes, key=lambda n: n.modified_at, reverse=True)
-        elif sort_by == "created_desc":
+        if sort_by == "created_desc":
             return sorted(self.notes, key=lambda n: n.created_at, reverse=True)
-        elif sort_by == "title_asc":
+        if sort_by == "title_asc":
             return sorted(self.notes, key=lambda n: n.title.lower())
-        elif sort_by == "priority":
+        if sort_by == "priority":
             priority_order = {"high": 0, "medium": 1, "low": 2, "none": 3}
             return sorted(
                 self.notes, key=lambda n: priority_order.get(n.priority.value, 3)

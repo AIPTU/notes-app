@@ -72,7 +72,7 @@ class NotesApp:
         try:
             note = self.note_manager.create_note(title, content, tags, priority)
             print(f"\n✓ Catatan berhasil dibuat! (ID: {note.id[:8]}...)")
-        except Exception as e:
+        except ValueError as e:
             print(f"\n✗ Gagal membuat catatan: {e}")
 
     def view_all_notes(self):
@@ -328,7 +328,7 @@ class NotesApp:
         merge = get_user_confirmation(
             "Gabung dengan catatan yang ada? (Tidak = ganti semua)", default=True
         )
-        imported, skipped = self.import_export.import_notes(file_path, merge=merge)
+        imported, _ = self.import_export.import_notes(file_path, merge=merge)
 
         if imported > 0:
             self.note_manager.load_notes()
@@ -393,7 +393,8 @@ class NotesApp:
 
         print(f"\nUkuran Penyimpanan: {format_file_size(storage_stats['file_size'])}")
         print(
-            f"Backup: {storage_stats['backup_count']} ({format_file_size(storage_stats['total_backup_size'])})"
+            f"Backup: {storage_stats['backup_count']} "
+            f"({format_file_size(storage_stats['total_backup_size'])})"
         )
 
     def show_settings(self):
@@ -494,7 +495,7 @@ class NotesApp:
             except KeyboardInterrupt:
                 print("\n\nTerganggu. Keluar...")
                 self.running = False
-            except Exception as e:
+            except IOError as e:
                 print(f"\n✗ Terjadi kesalahan: {e}")
                 input("\nTekan Enter untuk melanjutkan...")
 
@@ -503,7 +504,7 @@ def main():
     try:
         app = NotesApp()
         app.run()
-    except Exception as e:
+    except IOError as e:
         print(f"Kesalahan fatal: {e}")
         sys.exit(1)
 
