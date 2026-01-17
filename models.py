@@ -34,6 +34,10 @@ class Note:
         self.title = self.title.strip()
         self.content = self.content.strip()
         self.tags = sorted({t.strip().lower() for t in self.tags if t.strip()})
+
+        if isinstance(self.priority, str):
+            self.priority = Priority.from_str(self.priority)
+
         self._update_word_count()
 
     def _update_word_count(self):
