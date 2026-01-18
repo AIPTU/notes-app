@@ -15,7 +15,7 @@ class StatisticsDialog:
 
         self.create_widgets(note_manager, storage)
 
-    def create_widgets(self, note_manager, storage):
+    def create_widgets(self, note_manager, _storage):
         header = tk.Frame(self.dialog, bg=self.colors["bg_primary"])
         header.pack(fill=tk.X, padx=32, pady=(32, 16))
 
@@ -59,7 +59,6 @@ class StatisticsDialog:
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
 
         stats = note_manager.get_statistics()
-        storage_stats = storage.get_storage_stats()
 
         self.create_stat_card(content, "Total Notes", str(stats["total_notes"]), "📝")
         self.create_stat_card(content, "Total Tags", str(stats["total_tags"]), "🏷️")
@@ -68,69 +67,8 @@ class StatisticsDialog:
             content, "Avg Words/Note", str(stats["avg_words_per_note"]), "📊"
         )
 
-        priority_frame = tk.Frame(
-            content,
-            bg=self.colors["bg_card"],
-            highlightbackground=self.colors["border"],
-            highlightthickness=1,
-        )
-        priority_frame.pack(fill=tk.X, pady=(8, 0))
-
-        header_frame = tk.Frame(priority_frame, bg=self.colors["bg_card"])
-        header_frame.pack(fill=tk.X, padx=20, pady=(16, 12))
-
-        tk.Label(
-            header_frame,
-            text="Priority Distribution",
-            bg=self.colors["bg_card"],
-            fg=self.colors["text_primary"],
-            font=("SF Pro Display", 14, "bold"),
-        ).pack(anchor=tk.W)
-
-        for priority, count in stats["priority_breakdown"].items():
-            pf = tk.Frame(priority_frame, bg=self.colors["bg_card"])
-            pf.pack(fill=tk.X, padx=20, pady=4)
-
-            color = self.colors.get(priority, self.colors["none"])
-            tk.Frame(pf, bg=color, width=4, height=16).pack(side=tk.LEFT, padx=(0, 12))
-
-            tk.Label(
-                pf,
-                text=priority.capitalize(),
-                bg=self.colors["bg_card"],
-                fg=self.colors["text_secondary"],
-                font=("SF Pro Text", 11),
-            ).pack(side=tk.LEFT)
-
-            tk.Label(
-                pf,
-                text=str(count),
-                bg=self.colors["bg_card"],
-                fg=self.colors["text_primary"],
-                font=("SF Pro Display", 11, "bold"),
-            ).pack(side=tk.RIGHT, padx=(0, 8))
-
-        spacer = tk.Frame(priority_frame, bg=self.colors["bg_card"], height=16)
-        spacer.pack(fill=tk.X)
-
-        btn_frame = tk.Frame(self.dialog, bg=self.colors["bg_primary"])
-        btn_frame.pack(fill=tk.X, padx=32, pady=(16, 32))
-
-        close_btn = tk.Frame(
-            btn_frame, bg=self.colors["accent"], cursor="hand2", height=44
-        )
-        close_btn.pack(fill=tk.X)
-        close_btn.pack_propagate(False)
-
-        tk.Label(
-            close_btn,
-            text="Close",
-            bg=self.colors["accent"],
-            fg=self.colors["text_primary"],
-            font=("SF Pro Display", 11, "bold"),
-        ).place(relx=0.5, rely=0.5, anchor=tk.CENTER)
-
-        close_btn.bind("<Button-1>", lambda e: self.dialog.destroy())
+        self.create_priority_section(content, stats["priority_breakdown"])
+        self.create_close_button()
 
     def create_stat_card(self, parent, label, value, icon):
         card = tk.Frame(
@@ -166,3 +104,68 @@ class StatisticsDialog:
             fg=self.colors["text_primary"],
             font=("SF Pro Display", 20, "bold"),
         ).pack(anchor=tk.W)
+
+    def create_priority_section(self, parent, priority_breakdown):
+        priority_frame = tk.Frame(
+            parent,
+            bg=self.colors["bg_card"],
+            highlightbackground=self.colors["border"],
+            highlightthickness=1,
+        )
+        priority_frame.pack(fill=tk.X, pady=(8, 0))
+
+        header_frame = tk.Frame(priority_frame, bg=self.colors["bg_card"])
+        header_frame.pack(fill=tk.X, padx=20, pady=(16, 12))
+
+        tk.Label(
+            header_frame,
+            text="Priority Distribution",
+            bg=self.colors["bg_card"],
+            fg=self.colors["text_primary"],
+            font=("SF Pro Display", 14, "bold"),
+        ).pack(anchor=tk.W)
+
+        for priority, count in priority_breakdown.items():
+            pf = tk.Frame(priority_frame, bg=self.colors["bg_card"])
+            pf.pack(fill=tk.X, padx=20, pady=4)
+
+            color = self.colors.get(priority, self.colors["none"])
+            tk.Frame(pf, bg=color, width=4, height=16).pack(side=tk.LEFT, padx=(0, 12))
+
+            tk.Label(
+                pf,
+                text=priority.capitalize(),
+                bg=self.colors["bg_card"],
+                fg=self.colors["text_secondary"],
+                font=("SF Pro Text", 11),
+            ).pack(side=tk.LEFT)
+
+            tk.Label(
+                pf,
+                text=str(count),
+                bg=self.colors["bg_card"],
+                fg=self.colors["text_primary"],
+                font=("SF Pro Display", 11, "bold"),
+            ).pack(side=tk.RIGHT, padx=(0, 8))
+
+        tk.Frame(priority_frame, bg=self.colors["bg_card"], height=16).pack(fill=tk.X)
+
+    def create_close_button(self):
+        btn_frame = tk.Frame(self.dialog, bg=self.colors["bg_primary"])
+        btn_frame.pack(fill=tk.X, padx=32, pady=(16, 32))
+
+        close_btn = tk.Frame(
+            btn_frame, bg=self.colors["accent"], cursor="hand2", height=44
+        )
+        close_btn.pack(fill=tk.X)
+        close_btn.pack_propagate(False)
+
+        tk.Label(
+            close_btn,
+            text="Close",
+            bg=self.colors["accent"],
+            fg=self.colors["text_primary"],
+            font=("SF Pro Display", 11, "bold"),
+        ).place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+
+        close_btn.bind("<Button-1>", lambda e: self.dialog.destroy())

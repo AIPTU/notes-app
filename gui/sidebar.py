@@ -1,5 +1,4 @@
 import tkinter as tk
-from tkinter import ttk
 
 
 class Sidebar:
@@ -191,12 +190,12 @@ class Sidebar:
         )
         self.status_label.pack(fill=tk.X, padx=24, pady=(0, 24))
 
-    def on_search_focus_in(self, event):
+    def on_search_focus_in(self, _event):
         if self.search_var.get() == "Search notes...":
             self.search_var.set("")
             self.search_entry.config(fg=self.colors["text_primary"])
 
-    def on_search_focus_out(self, event):
+    def on_search_focus_out(self, _event):
         if not self.search_var.get():
             self.search_var.set("Search notes...")
             self.search_entry.config(fg=self.colors["text_muted"])

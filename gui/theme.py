@@ -28,7 +28,7 @@ def get_fonts():
             "body": ("SF Pro Text", 11),
             "small": ("SF Pro Text", 9),
         }
-    except:
+    except (OSError, RuntimeError):
         return {
             "title": ("Arial", 24, "bold"),
             "heading": ("Arial", 14, "bold"),

@@ -6,6 +6,9 @@ class Editor:
         self.colors = colors
         self.fonts = fonts
         self.callbacks = callbacks
+        self.priority_var = None
+        self.priority_buttons = []
+        self.tags_entry = None
 
         self.panel = tk.Frame(parent, bg=colors["bg_primary"])
         self.panel.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)

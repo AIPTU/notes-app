@@ -4,7 +4,7 @@ from gui.app import NotesApp
 
 def main():
     root = tk.Tk()
-    app = NotesApp(root)
+    NotesApp(root)
     root.mainloop()
 
 

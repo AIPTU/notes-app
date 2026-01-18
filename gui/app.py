@@ -5,7 +5,6 @@ from storage import Storage
 from note_manager import NoteManager
 from search_engine import SearchEngine
 from import_export import ImportExport
-from models import Note
 from gui.theme import COLORS, get_fonts
 from gui.sidebar import Sidebar
 from gui.editor import Editor
@@ -182,7 +181,7 @@ class NotesApp:
                 self.current_note = note
 
             self.refresh_notes_list()
-        except Exception as e:
+        except (IOError, ValueError) as e:
             messagebox.showerror("Error", f"Failed to save: {str(e)}")
 
     def delete_current_note(self):
@@ -195,7 +194,7 @@ class NotesApp:
                 self.note_manager.delete_note(self.current_note.id)
                 self.new_note()
                 self.refresh_notes_list()
-            except Exception as e:
+            except IOError as e:
                 messagebox.showerror("Error", f"Failed to delete: {str(e)}")
 
     def search_notes(self):
@@ -245,7 +244,7 @@ class NotesApp:
             self.note_manager.load_notes()
             self.refresh_notes_list()
             messagebox.showinfo("Success", f"Imported {imported} notes!")
-        except Exception as e:
+        except (IOError, ValueError) as e:
             messagebox.showerror("Error", f"Failed to import: {str(e)}")
 
     def export_notes(self):
@@ -261,7 +260,7 @@ class NotesApp:
             notes = self.note_manager.get_all_notes()
             self.import_export.export_notes(notes, filepath, "json")
             messagebox.showinfo("Success", f"Exported {len(notes)} notes!")
-        except Exception as e:
+        except IOError as e:
             messagebox.showerror("Error", f"Failed to export: {str(e)}")
 
     def show_statistics(self):

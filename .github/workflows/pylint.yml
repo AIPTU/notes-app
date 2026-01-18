@@ -20,4 +20,4 @@ jobs:
         pip install pylint
     - name: Analysing the code with pylint
       run: |
-        pylint $(git ls-files '*.py') --output-format=colorized --disable=C0114,C0115,C0116,R0902,R0912,R0913,R0917
+        pylint $(git ls-files '*.py') --output-format=colorized --disable=C0114,C0115,C0116,R0902,R0903,R0912,R0913,R0917

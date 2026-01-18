@@ -75,7 +75,7 @@ class NoteCard:
         self.setup_events(on_select, index)
 
     def setup_events(self, on_select, index):
-        def on_enter(e):
+        def on_enter(_event):
             self.card.config(bg=self.colors["bg_input"])
             self.content.config(bg=self.colors["bg_input"])
             self.title.config(bg=self.colors["bg_input"])
@@ -84,7 +84,7 @@ class NoteCard:
             self.meta_frame.config(bg=self.colors["bg_input"])
             self.date_label.config(bg=self.colors["bg_input"])
 
-        def on_leave(e):
+        def on_leave(_event):
             self.card.config(bg=self.colors["bg_tertiary"])
             self.content.config(bg=self.colors["bg_tertiary"])
             self.title.config(bg=self.colors["bg_tertiary"])
@@ -93,14 +93,15 @@ class NoteCard:
             self.meta_frame.config(bg=self.colors["bg_tertiary"])
             self.date_label.config(bg=self.colors["bg_tertiary"])
 
-        click_handler = lambda e: on_select(index)
+        def handle_click(_event):
+            on_select(index)
 
         self.card.bind("<Enter>", on_enter)
         self.card.bind("<Leave>", on_leave)
-        self.card.bind("<Button-1>", click_handler)
+        self.card.bind("<Button-1>", handle_click)
 
         for widget in [self.content, self.title, self.meta_frame, self.date_label]:
-            widget.bind("<Button-1>", click_handler)
+            widget.bind("<Button-1>", handle_click)
 
         if self.preview:
-            self.preview.bind("<Button-1>", click_handler)
+            self.preview.bind("<Button-1>", handle_click)
