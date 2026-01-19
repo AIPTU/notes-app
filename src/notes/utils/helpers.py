@@ -4,7 +4,7 @@ Utility functions and helpers.
 
 import os
 from datetime import datetime
-from typing import List, Optional
+from typing import List
 
 
 def format_timestamp(dt: datetime, format_str: str = "%Y-%m-%d %H:%M:%S") -> str:

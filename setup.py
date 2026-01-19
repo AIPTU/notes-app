@@ -1,5 +1,9 @@
-from setuptools import setup, find_packages
+"""
+This script is used to package and distribute the notes-app project.
+"""
+
 from pathlib import Path
+from setuptools import setup, find_packages
 
 # Read the contents of README file
 this_directory = Path(__file__).parent
