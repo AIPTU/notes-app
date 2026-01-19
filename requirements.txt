@@ -1,5 +1,5 @@
-# Core dependencies (tkinter comes with Python)
-# No external dependencies required for basic functionality
+# Core dependencies
+python-dotenv>=1.0.0
 
 # Optional: Development dependencies
 # pytest>=7.0.0

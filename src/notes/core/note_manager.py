@@ -5,15 +5,19 @@ Note management business logic.
 from typing import List, Optional, Dict
 from notes.models.note import Note
 from notes.storage.storage import Storage
+from notes.utils.performance import Cache
+from notes.exceptions import NoteNotFoundError
 
 
 class NoteManager:
     """Manages note operations and persistence."""
 
-    def __init__(self, storage: Storage):
+    def __init__(self, storage: Storage, config=None):
         self.storage = storage
+        self.config = config
         self.notes: List[Note] = []
         self._notes_by_id: Dict[str, Note] = {}
+        self._cache = Cache()
         self.load_notes()
 
     def load_notes(self):
@@ -29,24 +33,36 @@ class NoteManager:
     def _rebuild_index(self):
         """Rebuild the note ID index."""
         self._notes_by_id = {note.id: note for note in self.notes}
+        self._invalidate_cache()
 
     def save_notes(self):
         """Save notes to storage."""
         try:
             self.storage.save_notes(self.notes)
+            self._invalidate_cache()
         except IOError as e:
             print(f"Failed to save notes: {e}")
+
+    def _invalidate_cache(self):
+        """Invalidate all caches when notes change."""
+        self._cache.invalidate()
 
     def create_note(
         self,
         title: str,
         content: str = "",
         tags: Optional[List[str]] = None,
-        priority: str = "none",
+        priority: str = None,
     ) -> Note:
         """Create a new note."""
         if not title.strip():
             raise ValueError("Note title cannot be empty")
+
+        # Use config default if priority not specified
+        if priority is None and self.config:
+            priority = self.config.get("default_priority", "none")
+        elif priority is None:
+            priority = "none"
 
         note = Note(title=title, content=content, tags=tags or [], priority=priority)
         self.notes.append(note)
@@ -56,22 +72,36 @@ class NoteManager:
 
     def get_note_by_id(self, note_id: str) -> Optional[Note]:
         """Retrieve a note by ID."""
-        return self._notes_by_id.get(note_id)
+        note = self._notes_by_id.get(note_id)
+        if note is None:
+            raise NoteNotFoundError(note_id)
+        return note
 
     def get_all_notes(self, sort_by: str = "modified_desc") -> List[Note]:
-        """Get all notes with optional sorting."""
+        """Get all notes with optional sorting (cached)."""
+        cache_key = f"sorted_{sort_by}"
+
+        # Check cache first
+        if self._cache.is_valid(cache_key):
+            return self._cache.get(cache_key)
+
+        # Compute and cache result
         if sort_by == "modified_desc":
-            return sorted(self.notes, key=lambda n: n.modified_at, reverse=True)
-        if sort_by == "created_desc":
-            return sorted(self.notes, key=lambda n: n.created_at, reverse=True)
-        if sort_by == "title_asc":
-            return sorted(self.notes, key=lambda n: n.title.lower())
-        if sort_by == "priority":
+            result = sorted(self.notes, key=lambda n: n.modified_at, reverse=True)
+        elif sort_by == "created_desc":
+            result = sorted(self.notes, key=lambda n: n.created_at, reverse=True)
+        elif sort_by == "title_asc":
+            result = sorted(self.notes, key=lambda n: n.title.lower())
+        elif sort_by == "priority":
             priority_order = {"high": 0, "medium": 1, "low": 2, "none": 3}
-            return sorted(
+            result = sorted(
                 self.notes, key=lambda n: priority_order.get(n.priority.value, 3)
             )
-        return self.notes.copy()
+        else:
+            result = self.notes.copy()
+
+        self._cache.set(cache_key, result)
+        return result
 
     def update_note(
         self,
@@ -122,11 +152,19 @@ class NoteManager:
         return True
 
     def get_all_tags(self) -> List[str]:
-        """Get all unique tags."""
+        """Get all unique tags (cached)."""
+        cache_key = "all_tags"
+
+        if self._cache.is_valid(cache_key):
+            return self._cache.get(cache_key)
+
         tags = set()
         for note in self.notes:
             tags.update(note.tags)
-        return sorted(tags)
+
+        result = sorted(tags)
+        self._cache.set(cache_key, result)
+        return result
 
     def get_notes_by_tag(self, tag: str) -> List[Note]:
         """Get notes with a specific tag."""

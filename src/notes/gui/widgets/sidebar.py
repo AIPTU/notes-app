@@ -66,15 +66,27 @@ class Sidebar:
         ).pack(side=tk.LEFT)
 
         new_btn.bind("<Button-1>", lambda e: self.callbacks["new_note"]())
-        new_btn.bind(
-            "<Enter>", lambda e: new_btn.config(bg=self.colors["accent_hover"])
-        )
-        new_btn.bind("<Leave>", lambda e: new_btn.config(bg=self.colors["accent"]))
+
+        # Hover effects for new note button
+        def on_enter(_e):
+            new_btn.config(bg=self.colors["accent_hover"])
+            for child in btn_content.winfo_children():
+                child.config(bg=self.colors["accent_hover"])
+
+        def on_leave(_e):
+            new_btn.config(bg=self.colors["accent"])
+            for child in btn_content.winfo_children():
+                child.config(bg=self.colors["accent"])
+
+        new_btn.bind("<Enter>", on_enter)
+        new_btn.bind("<Leave>", on_leave)
+        btn_content.bind("<Enter>", on_enter)
+        btn_content.bind("<Leave>", on_leave)
+
         for child in btn_content.winfo_children():
             child.bind("<Button-1>", lambda e: self.callbacks["new_note"]())
-            child.bind(
-                "<Enter>", lambda e: new_btn.config(bg=self.colors["accent_hover"])
-            )
+            child.bind("<Enter>", on_enter)
+            child.bind("<Leave>", on_leave)
 
     def create_search(self):
         """Create search input field."""

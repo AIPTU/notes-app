@@ -8,9 +8,10 @@ import tkinter as tk
 class Editor:
     """Note editor widget with title, content, tags, and priority."""
 
-    def __init__(self, parent, colors, fonts, callbacks):
+    def __init__(self, parent, colors, fonts, config, callbacks):
         self.colors = colors
         self.fonts = fonts
+        self.config = config
         self.callbacks = callbacks
         self.priority_var = None
         self.priority_buttons = []
@@ -73,6 +74,7 @@ class Editor:
         content_area.pack(fill=tk.BOTH, expand=True, padx=48, pady=(16, 24))
 
         # Title input
+        default_title = self.config.get("default_note_title", "Untitled")
         self.title_entry = tk.Entry(
             content_area,
             bg=self.colors["bg_primary"],
@@ -83,7 +85,7 @@ class Editor:
             border=0,
         )
         self.title_entry.pack(fill=tk.X, pady=(0, 24))
-        self.title_entry.insert(0, "Untitled")
+        self.title_entry.insert(0, default_title)
         self.title_entry.bind("<FocusIn>", lambda e: self.on_title_focus_in())
         self.title_entry.bind("<FocusOut>", lambda e: self.on_title_focus_out())
 
@@ -112,10 +114,13 @@ class Editor:
         )
         editor_frame.pack(fill=tk.BOTH, expand=True, pady=(16, 0))
 
+        # Get font size from config
+        font_size = self.config.get("editor_font_size", 12)
+
         self.content_text = tk.Text(
             editor_frame,
             wrap=tk.WORD,
-            font=("SF Pro Text", 12),
+            font=("SF Pro Text", font_size),
             bg=self.colors["bg_card"],
             fg=self.colors["text_primary"],
             relief=tk.FLAT,
@@ -131,12 +136,15 @@ class Editor:
         self.content_text.pack(fill=tk.BOTH, expand=True)
 
         # Bind word count updates
-        self.content_text.bind(
-            "<KeyRelease>", lambda e: self.callbacks["update_word_count"]()
-        )
-        self.title_entry.bind(
-            "<KeyRelease>", lambda e: self.callbacks["update_word_count"]()
-        )
+        self.content_text.bind("<KeyRelease>", lambda e: self._on_content_change())
+        self.title_entry.bind("<KeyRelease>", lambda e: self._on_content_change())
+
+    def _on_content_change(self):
+        """Handle content changes."""
+        self.callbacks["update_word_count"]()
+        # Notify parent of unsaved changes if callback exists
+        if "mark_unsaved" in self.callbacks:
+            self.callbacks["mark_unsaved"]()
 
     def create_priority_selector(self, parent):
         """Create priority selection buttons."""
@@ -206,13 +214,15 @@ class Editor:
 
     def on_title_focus_in(self):
         """Handle title field focus in."""
-        if self.title_entry.get() == "Untitled":
+        default_title = self.config.get("default_note_title", "Untitled")
+        if self.title_entry.get() == default_title:
             self.title_entry.delete(0, tk.END)
 
     def on_title_focus_out(self):
         """Handle title field focus out."""
+        default_title = self.config.get("default_note_title", "Untitled")
         if not self.title_entry.get():
-            self.title_entry.insert(0, "Untitled")
+            self.title_entry.insert(0, default_title)
 
     def update_priority_buttons(self):
         """Update priority button states."""

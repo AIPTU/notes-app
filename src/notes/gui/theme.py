@@ -2,6 +2,8 @@
 UI theme and styling constants.
 """
 
+import os
+
 COLORS = {
     "bg_primary": "#0f172a",
     "bg_secondary": "#1e293b",
@@ -24,19 +26,33 @@ COLORS = {
 }
 
 
-def get_fonts():
-    """Get font configuration with fallbacks."""
+def get_fonts(config=None):
+    """Get font configuration with fallbacks and environment-based sizing."""
+    # Get base font size from config or environment
+    if config:
+        base_size = config.get("editor_font_size", 12)
+    else:
+        try:
+            base_size = int(os.getenv("EDITOR_FONT_SIZE", "12"))
+        except ValueError:
+            base_size = 12
+
+    # Calculate relative sizes based on base font size
+    title_size = base_size * 2  # 24 when base is 12
+    heading_size = max(base_size + 2, int(base_size * 1.17))  # 14 when base is 12
+    small_size = max(base_size - 3, int(base_size * 0.75))  # 9 when base is 12
+
     try:
         return {
-            "title": ("SF Pro Display", 24, "bold"),
-            "heading": ("SF Pro Display", 14, "bold"),
-            "body": ("SF Pro Text", 11),
-            "small": ("SF Pro Text", 9),
+            "title": ("SF Pro Display", title_size, "bold"),
+            "heading": ("SF Pro Display", heading_size, "bold"),
+            "body": ("SF Pro Text", base_size),
+            "small": ("SF Pro Text", small_size),
         }
     except (OSError, RuntimeError):
         return {
-            "title": ("Arial", 24, "bold"),
-            "heading": ("Arial", 14, "bold"),
-            "body": ("Arial", 11),
-            "small": ("Arial", 9),
+            "title": ("Arial", title_size, "bold"),
+            "heading": ("Arial", heading_size, "bold"),
+            "body": ("Arial", base_size),
+            "small": ("Arial", small_size),
         }
