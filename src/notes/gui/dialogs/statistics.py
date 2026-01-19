@@ -1,7 +1,13 @@
+"""
+Statistics dialog window.
+"""
+
 import tkinter as tk
 
 
 class StatisticsDialog:
+    """Dialog showing note statistics."""
+
     def __init__(self, parent, note_manager, storage, colors, fonts):
         self.colors = colors
         self.fonts = fonts
@@ -16,6 +22,8 @@ class StatisticsDialog:
         self.create_widgets(note_manager, storage)
 
     def create_widgets(self, note_manager, _storage):
+        """Create dialog widgets."""
+        # Header
         header = tk.Frame(self.dialog, bg=self.colors["bg_primary"])
         header.pack(fill=tk.X, padx=32, pady=(32, 16))
 
@@ -27,6 +35,7 @@ class StatisticsDialog:
             font=("SF Pro Display", 24, "bold"),
         ).pack(anchor=tk.W)
 
+        # Scrollable content
         canvas_frame = tk.Frame(self.dialog, bg=self.colors["bg_primary"])
         canvas_frame.pack(fill=tk.BOTH, expand=True, padx=32)
 
@@ -58,6 +67,7 @@ class StatisticsDialog:
         canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
 
+        # Statistics
         stats = note_manager.get_statistics()
 
         self.create_stat_card(content, "Total Notes", str(stats["total_notes"]), "📝")
@@ -71,6 +81,7 @@ class StatisticsDialog:
         self.create_close_button()
 
     def create_stat_card(self, parent, label, value, icon):
+        """Create a statistics card."""
         card = tk.Frame(
             parent,
             bg=self.colors["bg_card"],
@@ -106,6 +117,7 @@ class StatisticsDialog:
         ).pack(anchor=tk.W)
 
     def create_priority_section(self, parent, priority_breakdown):
+        """Create priority distribution section."""
         priority_frame = tk.Frame(
             parent,
             bg=self.colors["bg_card"],
@@ -151,6 +163,7 @@ class StatisticsDialog:
         tk.Frame(priority_frame, bg=self.colors["bg_card"], height=16).pack(fill=tk.X)
 
     def create_close_button(self):
+        """Create close button."""
         btn_frame = tk.Frame(self.dialog, bg=self.colors["bg_primary"])
         btn_frame.pack(fill=tk.X, padx=32, pady=(16, 32))
 

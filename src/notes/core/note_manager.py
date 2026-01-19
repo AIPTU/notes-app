@@ -1,9 +1,15 @@
+"""
+Note management business logic.
+"""
+
 from typing import List, Optional, Dict
-from models import Note
-from storage import Storage
+from notes.models.note import Note
+from notes.storage.storage import Storage
 
 
 class NoteManager:
+    """Manages note operations and persistence."""
+
     def __init__(self, storage: Storage):
         self.storage = storage
         self.notes: List[Note] = []
@@ -11,22 +17,25 @@ class NoteManager:
         self.load_notes()
 
     def load_notes(self):
+        """Load notes from storage."""
         try:
             self.notes = self.storage.load_notes()
             self._rebuild_index()
         except IOError as e:
-            print(f"Gagal memuat catatan: {e}")
+            print(f"Failed to load notes: {e}")
             self.notes = []
             self._notes_by_id = {}
 
     def _rebuild_index(self):
+        """Rebuild the note ID index."""
         self._notes_by_id = {note.id: note for note in self.notes}
 
     def save_notes(self):
+        """Save notes to storage."""
         try:
             self.storage.save_notes(self.notes)
         except IOError as e:
-            print(f"Gagal menyimpan catatan: {e}")
+            print(f"Failed to save notes: {e}")
 
     def create_note(
         self,
@@ -35,8 +44,9 @@ class NoteManager:
         tags: Optional[List[str]] = None,
         priority: str = "none",
     ) -> Note:
+        """Create a new note."""
         if not title.strip():
-            raise ValueError("Judul catatan tidak boleh kosong")
+            raise ValueError("Note title cannot be empty")
 
         note = Note(title=title, content=content, tags=tags or [], priority=priority)
         self.notes.append(note)
@@ -45,9 +55,11 @@ class NoteManager:
         return note
 
     def get_note_by_id(self, note_id: str) -> Optional[Note]:
+        """Retrieve a note by ID."""
         return self._notes_by_id.get(note_id)
 
     def get_all_notes(self, sort_by: str = "modified_desc") -> List[Note]:
+        """Get all notes with optional sorting."""
         if sort_by == "modified_desc":
             return sorted(self.notes, key=lambda n: n.modified_at, reverse=True)
         if sort_by == "created_desc":
@@ -69,6 +81,7 @@ class NoteManager:
         tags: Optional[List[str]] = None,
         priority: Optional[str] = None,
     ) -> bool:
+        """Update an existing note."""
         note = self.get_note_by_id(note_id)
         if not note:
             return False
@@ -78,6 +91,7 @@ class NoteManager:
         return True
 
     def delete_note(self, note_id: str) -> bool:
+        """Delete a note."""
         note = self.get_note_by_id(note_id)
         if not note:
             return False
@@ -88,6 +102,7 @@ class NoteManager:
         return True
 
     def add_tags_to_note(self, note_id: str, tags: List[str]) -> bool:
+        """Add tags to a note."""
         note = self.get_note_by_id(note_id)
         if not note:
             return False
@@ -97,6 +112,7 @@ class NoteManager:
         return True
 
     def remove_tags_from_note(self, note_id: str, tags: List[str]) -> bool:
+        """Remove tags from a note."""
         note = self.get_note_by_id(note_id)
         if not note:
             return False
@@ -106,22 +122,27 @@ class NoteManager:
         return True
 
     def get_all_tags(self) -> List[str]:
+        """Get all unique tags."""
         tags = set()
         for note in self.notes:
             tags.update(note.tags)
         return sorted(tags)
 
     def get_notes_by_tag(self, tag: str) -> List[Note]:
+        """Get notes with a specific tag."""
         tag_normalized = tag.strip().lower()
         return [note for note in self.notes if tag_normalized in note.tags]
 
     def get_notes_by_priority(self, priority: str) -> List[Note]:
+        """Get notes with a specific priority."""
         return [note for note in self.notes if note.priority.value == priority]
 
     def get_note_count(self) -> int:
+        """Get total note count."""
         return len(self.notes)
 
     def bulk_delete_by_tag(self, tag: str) -> int:
+        """Delete all notes with a specific tag."""
         tag_normalized = tag.strip().lower()
         notes_to_delete = [note for note in self.notes if tag_normalized in note.tags]
         count = len(notes_to_delete)
@@ -136,6 +157,7 @@ class NoteManager:
         return count
 
     def get_statistics(self) -> dict:
+        """Get statistics about notes."""
         total_notes = len(self.notes)
         if total_notes == 0:
             return {

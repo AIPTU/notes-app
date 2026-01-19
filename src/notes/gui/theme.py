@@ -1,3 +1,7 @@
+"""
+UI theme and styling constants.
+"""
+
 COLORS = {
     "bg_primary": "#0f172a",
     "bg_secondary": "#1e293b",
@@ -21,6 +25,7 @@ COLORS = {
 
 
 def get_fonts():
+    """Get font configuration with fallbacks."""
     try:
         return {
             "title": ("SF Pro Display", 24, "bold"),

@@ -1,7 +1,13 @@
+"""
+Note card widget for the sidebar list.
+"""
+
 import tkinter as tk
 
 
 class NoteCard:
+    """Individual note card in the sidebar list."""
+
     def __init__(self, parent, note, index, colors, fonts, on_select):
         self.colors = colors
         self.fonts = fonts
@@ -10,12 +16,14 @@ class NoteCard:
         self.card = tk.Frame(parent, bg=colors["bg_tertiary"], cursor="hand2")
         self.card.pack(fill=tk.X, pady=(0, 8))
 
+        # Priority indicator
         priority_color = colors.get(note.priority.value, colors["none"])
         tk.Frame(self.card, bg=priority_color, width=4).pack(side=tk.LEFT, fill=tk.Y)
 
         self.content = tk.Frame(self.card, bg=colors["bg_tertiary"])
         self.content.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=12, pady=12)
 
+        # Title
         title_text = note.title[:45] + "..." if len(note.title) > 45 else note.title
         self.title = tk.Label(
             self.content,
@@ -27,6 +35,7 @@ class NoteCard:
         )
         self.title.pack(fill=tk.X)
 
+        # Content preview
         self.preview = None
         if note.content:
             preview_text = (
@@ -43,6 +52,7 @@ class NoteCard:
             )
             self.preview.pack(fill=tk.X, pady=(4, 0))
 
+        # Meta (tags and date)
         meta_frame = tk.Frame(self.content, bg=colors["bg_tertiary"])
         meta_frame.pack(fill=tk.X, pady=(8, 0))
 
@@ -75,6 +85,8 @@ class NoteCard:
         self.setup_events(on_select, index)
 
     def setup_events(self, on_select, index):
+        """Setup hover and click events."""
+
         def on_enter(_event):
             self.card.config(bg=self.colors["bg_input"])
             self.content.config(bg=self.colors["bg_input"])

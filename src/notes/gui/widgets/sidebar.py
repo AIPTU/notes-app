@@ -1,7 +1,13 @@
+"""
+Sidebar widget for note navigation.
+"""
+
 import tkinter as tk
 
 
 class Sidebar:
+    """Sidebar widget containing search, filters, and notes list."""
+
     def __init__(self, parent, colors, fonts, callbacks):
         self.colors = colors
         self.fonts = fonts
@@ -19,6 +25,7 @@ class Sidebar:
         self.create_status()
 
     def create_header(self):
+        """Create sidebar header with title and new note button."""
         header = tk.Frame(self.frame, bg=self.colors["bg_secondary"], height=80)
         header.pack(fill=tk.X, padx=24, pady=(24, 16))
         header.pack_propagate(False)
@@ -70,6 +77,7 @@ class Sidebar:
             )
 
     def create_search(self):
+        """Create search input field."""
         search_frame = tk.Frame(self.frame, bg=self.colors["bg_secondary"])
         search_frame.pack(fill=tk.X, padx=24, pady=(0, 16))
 
@@ -109,9 +117,11 @@ class Sidebar:
         self.search_entry.bind("<FocusOut>", self.on_search_focus_out)
 
     def setup_search_callback(self):
+        """Setup search callback after initialization."""
         self.search_var.trace_add("write", lambda *args: self.callbacks["search"]())
 
     def create_filters(self):
+        """Create priority filter tabs."""
         filter_frame = tk.Frame(self.frame, bg=self.colors["bg_secondary"])
         filter_frame.pack(fill=tk.X, padx=24, pady=(0, 16))
 
@@ -141,6 +151,7 @@ class Sidebar:
                 btn.config(bg=self.colors["bg_input"], fg=self.colors["text_primary"])
 
     def create_notes_list(self):
+        """Create scrollable notes list."""
         list_container = tk.Frame(self.frame, bg=self.colors["bg_secondary"])
         list_container.pack(fill=tk.BOTH, expand=True, padx=24, pady=(0, 16))
 
@@ -181,6 +192,7 @@ class Sidebar:
         self.canvas = canvas
 
     def create_status(self):
+        """Create status bar."""
         self.status_label = tk.Label(
             self.frame,
             text="0 notes",
@@ -191,16 +203,19 @@ class Sidebar:
         self.status_label.pack(fill=tk.X, padx=24, pady=(0, 24))
 
     def on_search_focus_in(self, _event):
+        """Handle search field focus in."""
         if self.search_var.get() == "Search notes...":
             self.search_var.set("")
             self.search_entry.config(fg=self.colors["text_primary"])
 
     def on_search_focus_out(self, _event):
+        """Handle search field focus out."""
         if not self.search_var.get():
             self.search_var.set("Search notes...")
             self.search_entry.config(fg=self.colors["text_muted"])
 
     def update_filter_buttons(self, selected):
+        """Update filter button states."""
         for btn in self.filter_buttons:
             if btn.cget("text") == selected:
                 btn.config(bg=self.colors["bg_input"], fg=self.colors["text_primary"])

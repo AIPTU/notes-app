@@ -1,3 +1,7 @@
+"""
+Data models for notes.
+"""
+
 import uuid
 from datetime import datetime
 from dataclasses import dataclass, field
@@ -6,6 +10,8 @@ from typing import List
 
 
 class Priority(Enum):
+    """Priority levels for notes."""
+
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
@@ -13,6 +19,7 @@ class Priority(Enum):
 
     @classmethod
     def from_str(cls, value: str):
+        """Convert string to Priority enum."""
         try:
             return cls(value.lower())
         except ValueError:
@@ -21,6 +28,20 @@ class Priority(Enum):
 
 @dataclass
 class Note:
+    """
+    Represents a single note.
+
+    Attributes:
+        title: The note's title
+        content: The note's content
+        tags: List of tags associated with the note
+        priority: Priority level of the note
+        id: Unique identifier
+        created_at: Creation timestamp
+        modified_at: Last modification timestamp
+        word_count: Calculated word count
+    """
+
     title: str
     content: str = ""
     tags: List[str] = field(default_factory=list)
@@ -31,6 +52,7 @@ class Note:
     word_count: int = field(init=False, default=0)
 
     def __post_init__(self):
+        """Initialize and normalize note data."""
         self.title = self.title.strip()
         self.content = self.content.strip()
         self.tags = sorted({t.strip().lower() for t in self.tags if t.strip()})
@@ -41,9 +63,19 @@ class Note:
         self._update_word_count()
 
     def _update_word_count(self):
+        """Calculate and update word count."""
         self.word_count = len(f"{self.title} {self.content}".split())
 
     def update(self, title=None, content=None, tags=None, priority=None):
+        """
+        Update note fields.
+
+        Args:
+            title: New title (optional)
+            content: New content (optional)
+            tags: New tags list (optional)
+            priority: New priority (optional)
+        """
         if title is not None:
             self.title = title.strip()
         if content is not None:
@@ -59,17 +91,20 @@ class Note:
         self._update_word_count()
 
     def add_tags(self, new_tags: List[str]):
+        """Add tags to the note."""
         self.tags = sorted(
             set(self.tags) | {t.strip().lower() for t in new_tags if t.strip()}
         )
         self.modified_at = datetime.now()
 
     def remove_tags(self, tags_to_remove: List[str]):
+        """Remove tags from the note."""
         remove_set = {t.strip().lower() for t in tags_to_remove}
         self.tags = sorted(set(self.tags) - remove_set)
         self.modified_at = datetime.now()
 
     def to_dict(self) -> dict:
+        """Convert note to dictionary for serialization."""
         return {
             "id": self.id,
             "title": self.title,
@@ -83,6 +118,7 @@ class Note:
 
     @classmethod
     def from_dict(cls, data: dict) -> "Note":
+        """Create note from dictionary."""
         note = cls(
             title=data["title"],
             content=data.get("content", ""),

@@ -1,25 +1,33 @@
+"""
+Import and export functionality.
+"""
+
 from typing import List, Tuple
 from datetime import datetime
 from pathlib import Path
-from models import Note
-from storage import Storage
+from notes.models.note import Note
+from notes.storage.storage import Storage
 
 
 class ImportExport:
+    """Handles importing and exporting notes."""
+
     def __init__(self, storage: Storage):
         self.storage = storage
 
     def export_notes(
         self, notes: List[Note], export_path: str, format_type: str = "json"
     ) -> bool:
+        """Export notes to a file."""
         try:
             self.storage.export_to_file(notes, export_path, format_type)
             return True
         except IOError as e:
-            print(f"Gagal mengekspor catatan: {e}")
+            print(f"Failed to export notes: {e}")
             return False
 
     def import_notes(self, import_path: str, merge: bool = True) -> Tuple[int, int]:
+        """Import notes from a file."""
         try:
             imported_notes = self.storage.import_from_file(import_path)
             imported_count = len(imported_notes)
@@ -33,12 +41,13 @@ class ImportExport:
 
             return imported_count, 0
         except IOError as e:
-            print(f"Gagal mengimpor catatan: {e}")
+            print(f"Failed to import notes: {e}")
             return 0, 0
 
     def export_by_tag(
         self, notes: List[Note], tag: str, export_path: str, format_type: str = "json"
     ) -> int:
+        """Export notes with a specific tag."""
         tag_normalized = tag.strip().lower()
         filtered_notes = [note for note in notes if tag_normalized in note.tags]
 
@@ -54,6 +63,7 @@ class ImportExport:
         export_path: str,
         format_type: str = "json",
     ) -> int:
+        """Export notes with a specific priority."""
         filtered_notes = [note for note in notes if note.priority.value == priority]
 
         if filtered_notes:
@@ -62,6 +72,7 @@ class ImportExport:
         return len(filtered_notes)
 
     def create_backup(self, notes: List[Note], backup_name: str = None) -> str:
+        """Create a manual backup."""
         if backup_name is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             backup_name = f"manual_backup_{timestamp}.json"
@@ -75,5 +86,6 @@ class ImportExport:
         return str(backup_path)
 
     def restore_from_backup(self, backup_path: str) -> int:
+        """Restore notes from a backup."""
         imported_count, _ = self.import_notes(backup_path, merge=False)
         return imported_count

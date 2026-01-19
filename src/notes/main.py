@@ -1,8 +1,13 @@
+"""
+Main entry point for the Notes application.
+"""
+
 import tkinter as tk
-from gui.app import NotesApp
+from notes.gui.app import NotesApp
 
 
 def main():
+    """Launch the Notes application."""
     root = tk.Tk()
     NotesApp(root)
     root.mainloop()

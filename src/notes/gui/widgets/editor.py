@@ -1,7 +1,13 @@
+"""
+Note editor widget.
+"""
+
 import tkinter as tk
 
 
 class Editor:
+    """Note editor widget with title, content, tags, and priority."""
+
     def __init__(self, parent, colors, fonts, callbacks):
         self.colors = colors
         self.fonts = fonts
@@ -17,6 +23,7 @@ class Editor:
         self.create_content()
 
     def create_header(self):
+        """Create editor header with action buttons."""
         header = tk.Frame(self.panel, bg=self.colors["bg_primary"], height=80)
         header.pack(fill=tk.X, padx=48, pady=(24, 0))
         header.pack_propagate(False)
@@ -24,6 +31,7 @@ class Editor:
         actions = tk.Frame(header, bg=self.colors["bg_primary"])
         actions.pack(side=tk.RIGHT, fill=tk.Y)
 
+        # Delete button
         delete_btn = tk.Label(
             actions,
             text="🗑",
@@ -42,6 +50,7 @@ class Editor:
             "<Leave>", lambda e: delete_btn.config(fg=self.colors["text_muted"])
         )
 
+        # Save button
         save_btn = tk.Label(
             actions,
             text="💾",
@@ -59,9 +68,11 @@ class Editor:
         )
 
     def create_content(self):
+        """Create editor content area."""
         content_area = tk.Frame(self.panel, bg=self.colors["bg_primary"])
         content_area.pack(fill=tk.BOTH, expand=True, padx=48, pady=(16, 24))
 
+        # Title input
         self.title_entry = tk.Entry(
             content_area,
             bg=self.colors["bg_primary"],
@@ -76,6 +87,7 @@ class Editor:
         self.title_entry.bind("<FocusIn>", lambda e: self.on_title_focus_in())
         self.title_entry.bind("<FocusOut>", lambda e: self.on_title_focus_out())
 
+        # Meta bar (priority, tags, word count)
         meta_bar = tk.Frame(content_area, bg=self.colors["bg_primary"])
         meta_bar.pack(fill=tk.X, pady=(0, 16))
 
@@ -91,6 +103,7 @@ class Editor:
         )
         self.word_count_label.pack(side=tk.RIGHT)
 
+        # Content editor
         editor_frame = tk.Frame(
             content_area,
             bg=self.colors["bg_card"],
@@ -117,6 +130,7 @@ class Editor:
         )
         self.content_text.pack(fill=tk.BOTH, expand=True)
 
+        # Bind word count updates
         self.content_text.bind(
             "<KeyRelease>", lambda e: self.callbacks["update_word_count"]()
         )
@@ -125,6 +139,7 @@ class Editor:
         )
 
     def create_priority_selector(self, parent):
+        """Create priority selection buttons."""
         priority_frame = tk.Frame(parent, bg=self.colors["bg_primary"])
         priority_frame.pack(side=tk.LEFT)
 
@@ -165,6 +180,7 @@ class Editor:
                 btn.config(bg=color, fg=self.colors["text_primary"])
 
     def create_tags_input(self, parent):
+        """Create tags input field."""
         tags_frame = tk.Frame(parent, bg=self.colors["bg_primary"])
         tags_frame.pack(side=tk.LEFT, padx=(24, 0))
 
@@ -189,14 +205,17 @@ class Editor:
         self.tags_entry.pack(side=tk.LEFT)
 
     def on_title_focus_in(self):
+        """Handle title field focus in."""
         if self.title_entry.get() == "Untitled":
             self.title_entry.delete(0, tk.END)
 
     def on_title_focus_out(self):
+        """Handle title field focus out."""
         if not self.title_entry.get():
             self.title_entry.insert(0, "Untitled")
 
     def update_priority_buttons(self):
+        """Update priority button states."""
         priority = self.priority_var.get()
         for btn, value in self.priority_buttons:
             if value == priority:
