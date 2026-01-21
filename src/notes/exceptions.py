@@ -6,8 +6,6 @@ Custom exceptions for the Notes application.
 class NoteError(Exception):
     """Base exception for note-related errors."""
 
-    pass
-
 
 class NoteNotFoundError(NoteError):
     """Raised when a note cannot be found."""
@@ -26,8 +24,6 @@ class InvalidNoteDataError(NoteError):
 
 class StorageError(Exception):
     """Base exception for storage-related errors."""
-
-    pass
 
 
 class StorageReadError(StorageError):
